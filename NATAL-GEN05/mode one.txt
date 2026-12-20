@@ -1,0 +1,56 @@
+const int dAwal = 2;
+const int dAkhir = 13;
+const int aAwal = 14;    // A0
+const int aAkhir = 19;   // A5
+
+void lampuA(int pin, bool nyala) {
+  digitalWrite(pin, nyala ? LOW : HIGH);   // dibalik oleh chip 74HC04
+}
+
+void matiD() {
+  for (int i = dAwal; i <= dAkhir; i++) digitalWrite(i, LOW);
+}
+
+void matiA() {
+  for (int i = aAwal; i <= aAkhir; i++) lampuA(i, false);
+}
+
+void setup() {
+  for (int i = dAwal; i <= dAkhir; i++) pinMode(i, OUTPUT);
+  for (int i = aAwal; i <= aAkhir; i++) pinMode(i, OUTPUT);
+  matiA();
+}
+
+void loop() {
+  // ===== Pohon natal: D2 - D13 =====
+  matiD();
+  for (int i = dAwal; i <= dAkhir; i++) {
+    digitalWrite(i, HIGH);
+    delay(200);
+  }
+  delay(500);
+
+  for (int ulang = 0; ulang < 6; ulang++) {
+    matiD();
+    for (int i = dAwal; i <= dAkhir; i += 2) digitalWrite(i, HIGH);
+    delay(400);
+    matiD();
+    for (int i = dAwal + 1; i <= dAkhir; i += 2) digitalWrite(i, HIGH);
+    delay(400);
+  }
+  matiD();
+
+  // ===== Kelompok A0 - A5 lewat 74HC04: kejar-kejaran bolak-balik =====
+  for (int ulang = 0; ulang < 3; ulang++) {
+    for (int i = aAwal; i <= aAkhir; i++) {
+      lampuA(i, true);
+      delay(150);
+      lampuA(i, false);
+    }
+    for (int i = aAkhir - 1; i > aAwal; i--) {
+      lampuA(i, true);
+      delay(150);
+      lampuA(i, false);
+    }
+  }
+}

@@ -1,0 +1,142 @@
+const int dAwal = 2;
+const int dAkhir = 13;
+const int aAwal = 14;    // A0
+const int aAkhir = 19;   // A5
+
+void lampuA(int pin, bool nyala) {
+  digitalWrite(pin, nyala ? LOW : HIGH);   // dibalik oleh chip 74HC04
+}
+
+void matiD() {
+  for (int i = dAwal; i <= dAkhir; i++) digitalWrite(i, LOW);
+}
+
+void matiA() {
+  for (int i = aAwal; i <= aAkhir; i++) lampuA(i, false);
+}
+
+void setup() {
+  for (int i = dAwal; i <= dAkhir; i++) pinMode(i, OUTPUT);
+  for (int i = aAwal; i <= aAkhir; i++) pinMode(i, OUTPUT);
+  matiA();
+}
+
+// =====================================================
+// MODE 1 : kode asli (tidak diubah)
+// =====================================================
+void mode1() {
+  // ===== Pohon natal: D2 - D13 =====
+  matiD();
+  for (int i = dAwal; i <= dAkhir; i++) {
+    digitalWrite(i, HIGH);
+    delay(200);
+  }
+  delay(500);
+
+  for (int ulang = 0; ulang < 6; ulang++) {
+    matiD();
+    for (int i = dAwal; i <= dAkhir; i += 2) digitalWrite(i, HIGH);
+    delay(400);
+    matiD();
+    for (int i = dAwal + 1; i <= dAkhir; i += 2) digitalWrite(i, HIGH);
+    delay(400);
+  }
+  matiD();
+
+  // ===== Kelompok A0 - A5 lewat 74HC04: kejar-kejaran bolak-balik =====
+  for (int ulang = 0; ulang < 3; ulang++) {
+    for (int i = aAwal; i <= aAkhir; i++) {
+      lampuA(i, true);
+      delay(150);
+      lampuA(i, false);
+    }
+    for (int i = aAkhir - 1; i > aAwal; i--) {
+      lampuA(i, true);
+      delay(150);
+      lampuA(i, false);
+    }
+  }
+}
+
+// =====================================================
+// MODE 2 : variasi baru
+// =====================================================
+void mode2() {
+  matiD();
+  matiA();
+
+  // --- 1. Menumpuk dari ujung ke tengah (D dan A bersamaan) ---
+  // D2..D13 menyala dari kedua ujung menuju tengah, A0..A5 ikut
+  int tengahD = (dAwal + dAkhir) / 2;   // titik tengah D
+  for (int i = 0; i <= tengahD - dAwal; i++) {
+    digitalWrite(dAwal + i, HIGH);
+    digitalWrite(dAkhir - i, HIGH);
+    if (i < 3) {                         // A0-A5 menyala dari kedua ujung juga
+      lampuA(aAwal + i, true);
+      lampuA(aAkhir - i, true);
+    }
+    delay(180);
+  }
+  delay(600);
+
+  // --- 2. Berkedip serentak semua lampu ---
+  for (int ulang = 0; ulang < 5; ulang++) {
+    for (int i = dAwal; i <= dAkhir; i++) digitalWrite(i, HIGH);
+    for (int i = aAwal; i <= aAkhir; i++) lampuA(i, true);
+    delay(250);
+    matiD();
+    matiA();
+    delay(250);
+  }
+
+  // --- 3. Gelombang D naik-turun (dua lampu bersebelahan) ---
+  for (int ulang = 0; ulang < 3; ulang++) {
+    for (int i = dAwal; i < dAkhir; i++) {
+      matiD();
+      digitalWrite(i, HIGH);
+      digitalWrite(i + 1, HIGH);
+      delay(90);
+    }
+    for (int i = dAkhir; i > dAwal; i--) {
+      matiD();
+      digitalWrite(i, HIGH);
+      digitalWrite(i - 1, HIGH);
+      delay(90);
+    }
+  }
+  matiD();
+
+  // --- 4. Lampu A menumpuk satu per satu lalu padam ---
+  for (int i = aAwal; i <= aAkhir; i++) {
+    lampuA(i, true);
+    delay(200);
+  }
+  delay(400);
+  for (int i = aAkhir; i >= aAwal; i--) {
+    lampuA(i, false);
+    delay(200);
+  }
+
+  // --- 5. Acak (twinkle) D dan A ---
+  for (int ulang = 0; ulang < 40; ulang++) {
+    int pinD = random(dAwal, dAkhir + 1);
+    int pinA = random(aAwal, aAkhir + 1);
+    digitalWrite(pinD, HIGH);
+    lampuA(pinA, true);
+    delay(100);
+    digitalWrite(pinD, LOW);
+    lampuA(pinA, false);
+    delay(40);
+  }
+
+  matiD();
+  matiA();
+}
+
+// =====================================================
+// LOOP: Mode 1 -> Mode 2 -> ulang terus
+// =====================================================
+void loop() {
+  mode1();
+  mode2();
+}
